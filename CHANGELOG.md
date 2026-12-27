@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 - 2026-12-26
+
+- Require Go 1.27.0 across modules and test with the latest Go 1.27 patch release (MOD-1).
+- Keep platform and integration checks when removing the Go 1.26 matrix.
+
 ## 1.2.0 - 2026-11-16
 
 - Check SQL resource closure and row iteration errors with sqlclosecheck and rowserrcheck.
