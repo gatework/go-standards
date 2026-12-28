@@ -115,3 +115,15 @@ func TestUnmatchedRuleIsReported(t *testing.T) {
 		}
 	}
 }
+
+func TestDeclaredButUnconstrained(t *testing.T) {
+	t.Parallel()
+	c, err := archcheck.DecodeConfig([]byte("declared: [./...]\nrules: [{name: core, packages: [./...], except: [./cmd/...], deny: [os]}]\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := archcheck.Check(c, module, []archcheck.Package{{ImportPath: module}, {ImportPath: module + "/cmd/query"}})
+	if len(got) != 1 || got[0].Package != "./cmd/query" {
+		t.Fatal(got)
+	}
+}

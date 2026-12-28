@@ -23,3 +23,7 @@ rules:
   - name: commands only wire the cli package
     packages: [./cmd/...]
     deny: [., ./internal/archcheck, ./internal/conform]
+
+  - name: tools cannot depend on executables or network services
+    packages: [./internal/cli]
+    deny: [./cmd/..., net]

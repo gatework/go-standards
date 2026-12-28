@@ -13,7 +13,7 @@ import (
 func repo(t *testing.T, files map[string]string) *conform.Repository {
 	t.Helper()
 	dir := t.TempDir()
-	files["go.mod"] = "module example.com/x\n"
+	files["go.mod"] = "module example.com/x\ngo 1.27.0\n"
 	for name, body := range files {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o600); err != nil {
 			t.Fatal(err)

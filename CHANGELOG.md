@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 - 2026-12-27
+
+- Check Go metadata and tracked workspace files. Reject declared packages without an effective rule.
+
 ## 1.3.0 - 2026-12-26
 
 - Require Go 1.27.0 across modules and test with the latest Go 1.27 patch release (MOD-1).

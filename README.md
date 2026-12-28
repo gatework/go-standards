@@ -35,6 +35,6 @@ rules:
     deny: [./internal/..., ./cmd/...]
 ```
 
-A declaration registers a package; it does not itself constrain imports.
+Every declared production package needs an applicable import rule.
 Review rule coverage when adding packages. Use `STANDARDS_DIR` to verify a
 local standard revision across adopting repositories before publishing it.

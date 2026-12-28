@@ -24,7 +24,7 @@ func TestArchcheck(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	rules := filepath.Join(dir, "architecture.yaml")
-	body := "declared: [., ./domain]\nrules:\n  - name: domain stays pure\n    packages: [./domain]\n    deny: [os]\n"
+	body := "declared: [., ./domain]\nrules:\n  - name: domain stays pure\n    packages: [./...]\n    deny: [os]\n"
 	if err := os.WriteFile(rules, []byte(body), 0o600); err != nil {
 		t.Fatal(err)
 	}

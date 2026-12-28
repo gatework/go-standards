@@ -125,11 +125,16 @@ func Check(c Config, module string, packages []Package) []Violation {
 		if len(c.Declared) > 0 && !matchAny(c.Declared, rel) {
 			out = append(out, Violation{Rule: "undeclared package", Package: rel})
 		}
+		covered := false
 		for i, r := range c.Rules {
 			if matchAny(r.Packages, rel) && !matchAny(r.Except, rel) {
+				covered = true
 				matched[i] = true
 				out = append(out, r.check(m, rel, p)...)
 			}
+		}
+		if !covered && matchAny(c.Declared, rel) {
+			out = append(out, Violation{Rule: "unconstrained package", Package: rel})
 		}
 	}
 	for i, ok := range matched {
