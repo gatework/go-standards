@@ -1,6 +1,6 @@
 # gatework Go 工程规范
 
-版本：1.3.0（2026-12-26）。适用于 gatework 组织的全部 Go 模块。
+版本：1.4.0（2026-12-27）。适用于 gatework 组织的全部 Go 模块。
 
 本规范是长期迭代的唯一基准。各仓库的 `AGENTS.md` 只补充本仓库特有的领域边界与安全语义，不得与本规范冲突；冲突时以本规范为准，并通过修订本规范（而不是在仓库里另立规则）解决。
 
@@ -30,6 +30,7 @@
 - **MOD-4** 模块路径为 `github.com/gatework/<repo>`；仓库名即模块名（不再出现 `anytls-go`、`firemon-rb` 这类与模块名不一致的仓库名，迁移时一并更正）。
 - **MOD-5** 每个仓库提供统一入口 `make check`，CI 只调用它。仓库的 `Makefile` 以 `include standard.mk` 引入共享目标，依次执行：规范文件一致性（`stdsync check`）、格式（gofmt + goimports）、`go mod tidy -diff`、`go vet`、`golangci-lint run`、架构检查（`archcheck`）、`go test -race -shuffle=on -count=1 ./...`、`govulncheck ./...`；仓库特有的检查通过 `CHECK_EXTRA` 追加。提交前必须在本地跑通 `make check`。
 - **MOD-6** `.golangci.yml` 与 `standard.mk` 是由 `stdsync write` 分发的副本，不得在仓库内修改；需要调整时修订本规范并重新分发。仓库确需局部放宽时，只能在代码处使用带理由的 `//nolint:<linter> // 理由`。
+- **MOD-7** stdsync check 核对 Go 声明与 replace，并在 Git 检出中检查工作区文件的跟踪状态。套件入口额外验证已解析版本和公开操作差异，新增入口必须提供负例及迁移说明。
 
 ## 2. 包与文件组织
 
@@ -63,7 +64,7 @@
 
 ### 2.2 依赖方向
 
-- **ARC-1 [arch]** 按职责声明无环依赖；复杂业务模块推荐由外向内：`cmd → internal/cli → internal/bootstrap → internal/workflow → 领域包 ← vendors / adapter`。领域包不导入 `adapter`、`vendors`、`internal/*`、`os`/`net`/`database/sql` 等 I/O 包（时间、随机数通过注入获得）。每个仓库在 `architecture.yaml` 中声明包的层级与允许的依赖，新增包必须先登记并审查其规则覆盖；登记本身不限制导入。配置必须为单个 YAML 文档，declared 与 rules 非空，每条规则在排除 except 后至少匹配一个生产包。
+- **ARC-1 [arch]** 每个生产包均须被声明，并至少被一条未排除它的架构规则约束。 按职责声明无环依赖；复杂业务模块推荐由外向内：`cmd → internal/cli → internal/bootstrap → internal/workflow → 领域包 ← vendors / adapter`。领域包不导入 `adapter`、`vendors`、`internal/*`、`os`/`net`/`database/sql` 等 I/O 包（时间、随机数通过注入获得）。每个仓库在 `architecture.yaml` 中声明包的层级与允许的依赖，新增包必须先登记并审查其规则覆盖；登记本身不限制导入。配置必须为单个 YAML 文档，declared 与 rules 非空，每条规则在排除 except 后至少匹配一个生产包。
 - **ARC-2 [arch]** 禁止导入环。同层包可按明确的职责单向依赖；只有共享概念稳定且具有独立职责时才抽取公共包，不为满足层级人为增加转发层。
 - **ARC-3 [review]** 跨模块共享的、与具体领域无关的机制放在被依赖的内核模块（如 `go-netops`、`net-connector`、`set`、`parser`），不在多个仓库里各写一份。
 

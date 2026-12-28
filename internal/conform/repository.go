@@ -83,7 +83,10 @@ func (r *Repository) Dir() string { return r.dir }
 
 // Check lists every deviation from the standard; none means conforming.
 func (r *Repository) Check() ([]Deviation, error) {
-	var out []Deviation
+	out, err := r.moduleContract()
+	if err != nil {
+		return nil, err
+	}
 	for _, m := range managed {
 		d, deviates, err := r.compare(m.name, m.original())
 		if err != nil {
